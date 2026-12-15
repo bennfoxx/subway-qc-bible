@@ -273,12 +273,10 @@ def build_core_and_guides(password_norm: str) -> tuple[dict, dict]:
     ]
 
     swatches = [
-        {"name": "Subway Green®", "hex": "#008938", "rgb": "RGB 0, 137, 56", "note": "PMS 2426 C • Primary"},
-        {"name": "Subway Yellow®", "hex": "#F2B700", "rgb": "RGB 242, 183, 0", "note": "CMYK 0, 28, 100, 0 • Primary"},
-        {"name": "White", "hex": "#FFFFFF", "rgb": "RGB 255, 255, 255", "note": "Caption Fill / Knockout"},
-        {"name": "Black", "hex": "#000000", "rgb": "RGB 0, 0, 0", "note": "4.0px Caption Stroke / Legal"},
-        {"name": "Spinach Green", "hex": "#00491E", "rgb": "RGB 0, 73, 30", "note": "PMS 3537 C • Secondary"},
-        {"name": "Monterey Yellow", "hex": "#FCE300", "rgb": "RGB 252, 227, 0", "note": "PMS 102 C • Secondary"},
+        {"name": "Subway Green®", "hex": "#008938", "rgb": "RGB 0, 137, 56", "note": "PMS 2426 C • CMYK 87/13/100/12"},
+        {"name": "Subway Yellow®", "hex": "#F2B700", "rgb": "RGB 242, 183, 0", "note": "CMYK 0/28/100/0"},
+        {"name": "White", "hex": "#FFFFFF", "rgb": "RGB 255, 255, 255", "note": "CMYK 0/0/0/0 • Caption Fill"},
+        {"name": "Black", "hex": "#000000", "rgb": "RGB 0, 0, 0", "note": "PMS Black 6 C • 4.0px Stroke"},
     ]
 
     legal_templates = [
