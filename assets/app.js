@@ -168,7 +168,9 @@
     const codeSpans = [];
     s = s.replace(/`([^`]+)`/g, (_, code) => {
       const idx = codeSpans.length;
-      codeSpans.push('<code>' + code + '</code>');
+      const rawCode = code.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+      const cls = (rawCode.length > 26 || rawCode.includes('/') || rawCode.includes('_')) ? ' class="code-long"' : '';
+      codeSpans.push('<code' + cls + '>' + code + '</code>');
       return '\u0000CODE' + idx + '\u0000';
     });
     s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
@@ -247,11 +249,11 @@
           rows.push(splitPipeRow(lines[i]));
           i++;
         }
-        let tbl = '<table><thead><tr>' + headers.map(h => '<th>' + renderInlineMd(h) + '</th>').join('') + '</tr></thead><tbody>';
+        let tbl = '<div class="md-table-wrap"><table><thead><tr>' + headers.map(h => '<th>' + renderInlineMd(h) + '</th>').join('') + '</tr></thead><tbody>';
         rows.forEach(r => {
           tbl += '<tr>' + headers.map((_, cIdx) => '<td>' + renderInlineMd(r[cIdx] || '') + '</td>').join('') + '</tr>';
         });
-        tbl += '</tbody></table>';
+        tbl += '</tbody></table></div>';
         out.push(tbl);
         continue;
       }
@@ -351,22 +353,22 @@
     const el = document.getElementById('panel-overview');
 
     const rulesHtml = `
-      <div class="section-head">
+      <div class="section-head" style="margin-top:26px;">
         <div>
           <h2>Golden Rules — 30-Second Reference</h2>
           <p>The four specs checked on every Subway spot before export or upload.</p>
         </div>
       </div>
-      <div class="grid-4" style="margin-bottom:24px;">
+      <div class="grid-4" style="margin-bottom:8px;">
         <div class="rule-card">
           <span class="rule-kicker">1. Slating &amp; Routing</span>
           <div class="rule-value">YSHZ* Only &rarr; Extreme Reach</div>
           <div class="rule-desc"><strong>Only</strong> <code>YSHZ*</code> 16x9 Broadcast Linear masters get an Ad-ID slate (<code>528f</code>, <code>-24 LKFS</code>). Digital/Social <code>SUBWTD*</code> ship <strong>unslated</strong> (<code>360f</code>, <code>-14 LKFS</code>) + <code>GENERIC_*</code> <code>528f</code> NFA slates.</div>
         </div>
         <div class="rule-card gold">
-          <span class="rule-kicker">2. Endcard Scale (withoutR)</span>
+          <span class="rule-kicker">2. Cross-Ratio Endcard Parity</span>
           <div class="rule-value">83.7% &bull; 77.6% &bull; 65.6%</div>
-          <div class="rule-desc">Optical center at Premiere Pos <code>(0.500, 0.340)</code> (<code>&reg;</code> visible, excluded from centering math).</div>
+          <div class="rule-desc">Consistent across <strong>Flame &amp; Premiere</strong>: <code>withoutR</code> optical center at Pos <code>(0.500, 0.340)</code> (<code>&reg;</code> visible, excluded from centering math).</div>
           <div class="metric-row">
             <span class="pill-tag green">16x9: 83.7%</span>
             <span class="pill-tag green">4x5: 77.6%</span>
@@ -380,9 +382,9 @@
           <div class="rule-desc">White <code>#FFFFFF</code> + <strong>4.0px Outer Black</strong> stroke (Monotype). <code>16x9</code> sits at Lower-Third (<code>78.5% Y</code>); Social sits at <strong>Top 10% Y</strong>. Mute Caption track on Clean exports!</div>
         </div>
         <div class="rule-card gold">
-          <span class="rule-kicker">4. Premiere Export Window</span>
-          <div class="rule-value">360 Frames (15.015s)</div>
-          <div class="rule-desc">On <code>528f</code> slated timelines: export <code>00:00:07:00 &ndash; 00:00:22:00</code>. On zero-based BOGO social timelines: export <code>00:00:00:00 &ndash; 00:00:15:00</code>.</div>
+          <span class="rule-kicker">4. Timecode &amp; Export Window</span>
+          <div class="rule-value">Start 00:59:53:00 &bull; Pic 01:00:00:00</div>
+          <div class="rule-desc">Slated timelines start at <code>00:59:53:00</code> (5s slate + 2-pop @ <code>00:59:58:00</code> + 2s black) so picture starts at <code>01:00:00:00</code>. Export unslated <code>360f</code> (:15) <code>01:00:00:00 &ndash; 01:00:15:00</code> (slated <code>528f</code>: <code>00:59:53:00 &ndash; 01:00:15:00</code>).</div>
         </div>
       </div>
     `;
@@ -458,7 +460,6 @@
     const animSheetsHtml = renderAnimContactSheets();
 
     el.innerHTML = `
-      ${rulesHtml}
       ${portalsHtml}
       ${foldersHtml}
       <details class="accordion">
@@ -473,6 +474,7 @@
         <summary>Visual Index of All 38 ProRes 4444 Animations (Contact Sheets)</summary>
         <div class="accordion-body" id="anim-sheets-body">${animSheetsHtml}</div>
       </details>
+      ${rulesHtml}
     `;
   }
 
@@ -546,7 +548,7 @@
         <div class="section-head">
           <div>
             <h2>Ratio Placement &amp; Visual Guides</h2>
-            <p>Select an aspect ratio to inspect its exact Premiere transforms and click-to-zoom landing zones.</p>
+            <p>Universal visual landing targets across <strong>Autodesk Flame</strong> and <strong>Premiere Pro</strong> &mdash; whether social cutdowns (<code>4x5</code>, <code>9x16</code>, <code>1x1</code>) render from Flame or reframe in Premiere, verify identical frame proportions and safe zones.</p>
           </div>
           ${renderSmartChip('08_QC_PLACEMENT_GUIDES', '08_QC_PLACEMENT_GUIDES/')}
         </div>
@@ -642,30 +644,74 @@
     const boardImg = state.guides ? state.guides.images.finishing_slates_board : '';
     const boardFio = (c.repoByName['FINISHING_AND_SLATES_REFERENCE.png'] || {}).frameUrl || '#';
 
+    const ratioKeys = ['16x9', '4x5', '9x16', '1x1'];
     el.innerHTML = `
       <div class="card">
         <div class="section-head">
           <div>
-            <h2>End-to-End Finishing &amp; Slating Pipeline</h2>
-            <p>How Flame masters, source-res generics, Extreme Reach Ad-IDs, and NFA client slates fit together.</p>
+            <h2>End-to-End Finishing, Social Ratios &amp; Slating Pipeline</h2>
+            <p>Social resizes (<code>4x5</code>, <code>9x16</code>, <code>1x1</code>) may come directly out of <strong>Autodesk Flame</strong> or <strong>Premiere Pro</strong> &mdash; the #1 QC priority is 1:1 visual &amp; technical consistency across every ratio.</p>
           </div>
         </div>
-        <div class="grid-3" style="margin-bottom:18px;">
+        <div class="grid-4" style="margin-bottom:20px;">
           <div class="rule-card">
             <span class="rule-kicker">Stage 1 &bull; Autodesk Flame</span>
-            <div class="rule-value">16x9 Master + Full-Gate Generic</div>
-            <div class="rule-desc">Flame outputs graded/cleaned <code>16x9</code> ProRes 422 HQ (<code>-24 LKFS</code>) <strong>plus</strong> full-gate source-res generics (<code>8192&times;5464</code> / <code>6144&times;4098</code>) so social reframes see the entire camera frame.</div>
+            <div class="rule-value">16x9 + Full-Gate + Flame Socials</div>
+            <div class="rule-desc">Flame outputs graded/cleaned <code>16x9</code> ProRes 422 HQ (<code>-24 LKFS</code>), full-gate source-res generics (<code>8192&times;5464</code> / <code>6144&times;4098</code>), <strong>and/or direct Flame-finished <code>4x5</code>, <code>9x16</code>, and <code>1x1</code> social resizes</strong>.</div>
           </div>
           <div class="rule-card gold">
-            <span class="rule-kicker">Stage 2 &bull; Extreme Reach Broadcast</span>
-            <div class="rule-value">ONLY YSHZ* 16x9 Masters</div>
-            <div class="rule-desc">Only <code>YSHZ*</code> broadcast spots get an Ad-ID slate (no <code>NFA</code> badge, red Flame icon, <code>528f / 22.022s</code> @ <code>00:59:53:00</code> &rarr; <code>01:00:00:00</code> FFOP, <code>-24 LKFS</code>).</div>
+            <span class="rule-kicker">Stage 2 &bull; Social Ratios (4x5 &bull; 9x16 &bull; 1x1)</span>
+            <div class="rule-value">Flame &harr; Premiere Consistency</div>
+            <div class="rule-desc">Whether cutdowns render from <strong>Flame or Premiere</strong>, every ratio must match 1:1: locked Endcard &amp; Offer frame proportions, <strong>Top 10%</strong> captions (<code>64pt</code> bold / <code>4px</code> stroke), <code>9x16</code> bottom <code>243px</code> UI clearance, and <code>-14 LKFS</code>.</div>
           </div>
           <div class="rule-card">
-            <span class="rule-kicker">Stage 3 &bull; Client Deliverables Portals</span>
-            <div class="rule-value">Unslated SUBWTD* + NFA Generics</div>
-            <div class="rule-desc">Digital/Social <code>SUBWTD*</code> ship <strong>unslated</strong> (<code>360f / 15.015s</code>, <code>-14 LKFS</code>) paired with <code>528f</code> <strong>Slated Generics</strong> (<code>ID: GENERIC</code> + yellow <code>NFA</code> badge).</div>
+            <span class="rule-kicker">Stage 3 &bull; Broadcast Linear</span>
+            <div class="rule-value">ONLY YSHZ* &rarr; Extreme Reach</div>
+            <div class="rule-desc">Only <code>YSHZ*</code> <code>16x9</code> broadcast masters get an Ad-ID slate (no <code>NFA</code> badge, red Flame icon, <code>528f</code> @ TC <code>00:59:53:00</code> &rarr; <code>01:00:00:00</code> FFOP, <code>-24 LKFS</code>).</div>
           </div>
+          <div class="rule-card gold">
+            <span class="rule-kicker">Stage 4 &bull; Client Deliverables Portals</span>
+            <div class="rule-value">Unslated 360f + NFA Generics</div>
+            <div class="rule-desc">Digital/Social <code>SUBWTD*</code> ship <strong>unslated</strong> (<code>360f</code> picture <code>01:00:00:00&ndash;01:00:15:00</code>, <code>-14 LKFS</code>) alongside <code>528f</code> <strong>Slated Generics</strong> (<code>ID: GENERIC</code> + yellow <code>NFA</code> across all 4 ratios).</div>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:8px;">
+          <div>
+            <h3 style="margin:0;font-size:16px;">Cross-Ratio Consistency Matrix (Flame &harr; Premiere Parity)</h3>
+            <p>Check identical visual &amp; safe-zone targets across all 4 ratios regardless of whether a resize finished in Flame or Premiere.</p>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" data-jump-tab="ratios">Open Annotated Visual Guides &rarr;</button>
+        </div>
+        <div class="table-scroll" style="margin-bottom:20px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ratio</th>
+                <th>Resolution</th>
+                <th>Endcard Visual Target (withoutR)</th>
+                <th>Offer Super Consistency</th>
+                <th>Caption Anchor (64pt Bold)</th>
+                <th>Legal &amp; Loudness</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ratioKeys.map(k => {
+                const s = c.ratioSpecs[k];
+                const audio = k === '16x9' ? 'Linear -24 / Digital -14 LKFS' : 'Digital/Social -14 LKFS';
+                return `
+                  <tr>
+                    <td><strong>${esc(k)}</strong></td>
+                    <td><code>${esc(s.size)}</code></td>
+                    <td><strong>${esc(s.endcardBox)}</strong><br><span style="color:var(--muted);font-size:12px;">Premiere eq: ${esc(s.endcard)}</span></td>
+                    <td><strong>${esc(s.offer)}</strong><br><span style="color:var(--muted);font-size:12px;">${esc(s.offerNote)}</span></td>
+                    <td>${esc(s.captions)}<br><span style="color:var(--muted);font-size:12px;">${esc(s.captionsClearance)}</span></td>
+                    <td>${esc(s.legal)}<br><span style="color:var(--muted);font-size:12px;">${esc(audio)}</span></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
         </div>
         ${boardImg ? `
           <div class="guide-figure">
@@ -771,17 +817,17 @@
           </div>
 
           <div class="docs-body-wrap">
+            ${(rendered.toc.length && state.docMode === 'rendered') ? `
+              <nav class="docs-toc-bar" aria-label="On this page">
+                <strong>Jump to:</strong>
+                ${rendered.toc.map(h => `<a href="#${esc(h.id)}" data-scroll-id="${esc(h.id)}">${esc(h.text)}</a>`).join('')}
+              </nav>
+            ` : ''}
             <article class="md-prose">
               ${(state.docMode === 'raw' && !doc.isPlainText)
                 ? '<pre class="md-raw">' + esc(doc.content) + '</pre>'
                 : rendered.html}
             </article>
-            ${(rendered.toc.length && state.docMode === 'rendered') ? `
-              <nav class="docs-toc" aria-label="On this page">
-                <h4>On This Page</h4>
-                ${rendered.toc.map(h => `<a href="#${esc(h.id)}" class="${h.level === 3 ? 'toc-l3' : ''}" data-scroll-id="${esc(h.id)}">${esc(h.text)}</a>`).join('')}
-              </nav>
-            ` : ''}
           </div>
         </section>
       </div>
@@ -1252,6 +1298,12 @@
       if (ratioBtn) {
         state.activeRatio = ratioBtn.dataset.ratio;
         renderRatios();
+        return;
+      }
+      const jumpBtn = e.target.closest('[data-jump-tab]');
+      if (jumpBtn) {
+        switchTab(jumpBtn.dataset.jumpTab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
       const dbBtn = e.target.closest('[data-db]');
