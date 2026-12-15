@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Subway QC Bible &amp; Post-Production Hub</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('subway_qc_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- PASSWORD GATE (AUTO-BYPASSED IN STANDALONE OFFLINE BUILD) -->
+  <section id="lock-screen" class="lock-screen" aria-label="Password Unlock">
+    <div class="lock-card">
+      <div class="lock-badge">POST-PRODUCTION QC HUB</div>
+      <h1>Subway QC Bible</h1>
+      <p class="lock-sub">Enter the project share password to decrypt specs, ratio placement guides, Markdown SOPs, deliverables portals, and searchable catalogs locally in your browser.</p>
+
+      <form id="unlock-form" class="lock-form" autocomplete="off">
+        <label class="sr-only" for="unlock-password">Project Password</label>
+        <div class="pw-input-wrap">
+          <input
+            id="unlock-password"
+            type="password"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="Enter project password"
+            required
+          >
+          <button type="button" id="toggle-pw-vis" class="pw-eye-btn" aria-label="Show password">Show</button>
+        </div>
+
+        <label class="remember-row">
+          <input type="checkbox" id="remember-device">
+          <span>Remember on this device</span>
+        </label>
+
+        <button type="submit" id="unlock-submit" class="btn-primary lock-submit">
+          Unlock QC Bible
+        </button>
+      </form>
+
+      <div id="unlock-status" class="lock-status" role="status" aria-live="polite"></div>
+      <div class="lock-foot">Client-side AES-256-GCM decryption &bull; Zero data sent to any server</div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-area">
+          <img id="brand-logo" class="brand-logo hidden" alt="Subway Logo">
+          <div class="brand-copy">
+            <h1>Subway QC Bible</h1>
+            <p id="brand-subtitle">Post-Production Master Hub &bull; Updated Dec 15, 2026</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="global-search-wrap">
+            <input
+              id="global-search"
+              type="search"
+              placeholder="Jump to rule, Ad-ID, asset, sequence, SOP... (⌘K / /)"
+              autocomplete="off"
+              aria-label="Global QC Bible search"
+            >
+            <div id="global-search-results" class="search-dropdown hidden" role="listbox"></div>
+          </div>
+
+          <a id="header-primary-link" class="btn-accent" href="#" target="_blank" rel="noopener">
+            Frame.io Share &#8599;
+          </a>
+          <button type="button" id="theme-toggle" class="btn-icon" title="Toggle Light / Dark Theme" aria-label="Toggle Light / Dark Theme">
+            &#127769;
+          </button>
+          <button type="button" id="lock-btn" class="btn-icon" title="Lock QC Bible" aria-label="Lock QC Bible">
+            &#128274;
+          </button>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary sections">
+        <div class="main-nav-inner">
+          <button type="button" class="nav-tab active" data-tab="overview">1. Overview &amp; Quick Rules</button>
+          <button type="button" class="nav-tab" data-tab="ratios">2. Ratio Placement &amp; Guides</button>
+          <button type="button" class="nav-tab" data-tab="finishing">3. Finishing, Slates &amp; QC</button>
+          <button type="button" class="nav-tab" data-tab="docs">4. Docs &amp; SOPs</button>
+          <button type="button" class="nav-tab" data-tab="databases">5. Databases <span class="nav-count" id="db-total-pill">242</span></button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <section id="panel-overview" class="tab-panel active"></section>
+      <section id="panel-ratios" class="tab-panel"></section>
+      <section id="panel-finishing" class="tab-panel"></section>
+      <section id="panel-docs" class="tab-panel"></section>
+      <section id="panel-databases" class="tab-panel"></section>
+    </main>
+  </div>
+
+  <!-- SLIDE-OVER MARKDOWN / TEXT DOCUMENT DRAWER -->
+  <div id="doc-drawer-backdrop" class="drawer-backdrop hidden">
+    <aside id="doc-drawer" class="doc-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-doc-title">
+      <div class="drawer-head">
+        <div class="drawer-title-group">
+          <span id="drawer-doc-folder" class="pill-tag">DOCS</span>
+          <h2 id="drawer-doc-title">Document</h2>
+        </div>
+        <div class="drawer-actions">
+          <button type="button" id="drawer-mode-btn" class="btn-ghost btn-sm">Raw Source</button>
+          <button type="button" id="drawer-copy-btn" class="btn-ghost btn-sm">Copy MD</button>
+          <button type="button" id="drawer-fulltab-btn" class="btn-ghost btn-sm">Open in Docs Tab</button>
+          <a id="drawer-fio-link" class="btn-ghost btn-sm hidden" href="#" target="_blank" rel="noopener">Frame.io &#8599;</a>
+          <button type="button" id="drawer-close-btn" class="btn-icon btn-sm" aria-label="Close document drawer">&#10005;</button>
+        </div>
+      </div>
+      <div id="drawer-doc-body" class="drawer-body md-prose"></div>
+    </aside>
+  </div>
+
+  <!-- FULLSCREEN IMAGE LIGHTBOX -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Visual Guide Preview">
+    <div class="lightbox-bar">
+      <span id="lightbox-caption"></span>
+      <div class="lightbox-actions">
+        <a id="lightbox-fio-link" class="btn-accent btn-sm hidden" href="#" target="_blank" rel="noopener">Open on Frame.io &#8599;</a>
+        <button type="button" id="lightbox-close" class="btn-icon btn-sm" aria-label="Close preview">&#10005;</button>
+      </div>
+    </div>
+    <img id="lightbox-img" src="" alt="Full Resolution QC Guide">
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
